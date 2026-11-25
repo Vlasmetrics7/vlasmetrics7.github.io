@@ -79,4 +79,10 @@ Presentaciones (Beamer):
 
 - [Introducción a R y RStudio](/assets/beamer/intro_R_RStudio_beamer.pdf){: .btn .btn--sm }
 
+### climate econometrics
+
+Tómbola para asignar los papers de las exposiciones entre los equipos (muestreo sin reemplazo):
+
+- [Tómbola: asignación de papers](/assets/interactivos/tombola_papers_climate.html){: .btn .btn--sm }
+
 
