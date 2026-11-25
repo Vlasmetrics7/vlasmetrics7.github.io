@@ -150,6 +150,11 @@
   .papnum { color: var(--azul-itam); font-weight: 800; white-space: nowrap; }
   .tag { margin-left: auto; font-size: 11.5px; color: var(--verde-itam); font-weight: 700; white-space: nowrap; }
   #sobrantes { font-size: 13px; color: var(--text-secondary); margin: .75rem 0 0; }
+  table.integrantes { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface-2); border-radius: var(--radius); overflow: hidden; }
+  table.integrantes th { text-align: left; font-size: 12.5px; color: var(--text-secondary); font-weight: 600; padding: .45rem .8rem; border-bottom: 1px solid var(--border); }
+  table.integrantes td { padding: .55rem .8rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.integrantes tr:last-child td { border-bottom: none; }
+  table.integrantes td.eq { width: 1%; white-space: nowrap; }
   .nota { font-size: 12.5px; color: var(--text-secondary); margin-top: .75rem; }
 
   #confeti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
@@ -210,6 +215,14 @@
 <div class="resultado-card" id="anuncio" aria-live="polite">Presiona “Sortear ronda 1 de 4” para comenzar.</div>
 
 <div class="panel-box">
+  <h2>Equipos e integrantes</h2>
+  <table class="integrantes" id="tablaIntegrantes">
+    <thead><tr><th>Equipo</th><th>Integrantes</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<div class="panel-box">
   <h2>Asignación de papers</h2>
   <ol id="asignacion"></ol>
   <p id="sobrantes"></p>
@@ -224,6 +237,13 @@
 // ----------------------------------------------------------------------------
 const EQUIPOS = [1, 2, 3, 4];
 const COLOR_EQ = { 1: "#003366", 2: "#00783C", 3: "#b5651d", 4: "#6a2c91" };
+
+const INTEGRANTES = {
+  1: ["Aguilar Reyes", "Olmedo Hidalgo", "Macías Solís", "Martínez"],
+  2: ["Hania Llerenas", "Sofía Escanio", "Eduardo García"],
+  3: ["Leslie Guadalupe García Garibay", "Joan Manuel García Garibay", "Rafael Cerda Mendoza", "Bruno Mendoza Ayala"],
+  4: ["Vargas Ruiz", "Dorantes Lara", "Romero Moreno"]
+};
 
 const PAPERS = [
   { id: 1, autores: "Seklecka, Pantelous & O’Hare", anio: 2017, titulo: "Mortality effects of temperature changes in the United Kingdom", tema: "Cointegración" },
@@ -658,7 +678,7 @@ async function final() {
 function textoResultado() {
   const filas = rondas.slice().sort((a, b) => a.equipo - b.equipo).map(r => {
     const p = paperById(r.paper);
-    return "Equipo " + r.equipo + ": Paper " + p.id + " — " + nombrePaper(p) + ", " + p.titulo;
+    return "Equipo " + r.equipo + " (" + INTEGRANTES[r.equipo].join(", ") + "): Paper " + p.id + " — " + nombrePaper(p) + ", " + p.titulo;
   });
   return "Asignación de papers (Econometría del Cambio Climático)\n" + filas.join("\n");
 }
@@ -688,7 +708,19 @@ $("btnCopiar").addEventListener("click", async () => {
   setTimeout(() => { $("btnCopiar").textContent = "📋 Copiar resultado"; }, 2000);
 });
 
+function renderIntegrantes() {
+  const tb = document.querySelector("#tablaIntegrantes tbody");
+  tb.innerHTML = "";
+  EQUIPOS.forEach(e => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = '<td class="eq"><span class="ins" style="background:' + COLOR_EQ[e] + '">Equipo ' + e + "</span></td><td>" +
+      INTEGRANTES[e].join(" · ") + "</td>";
+    tb.appendChild(tr);
+  });
+}
+
 cargar();
+renderIntegrantes();
 renderAsignacion(false);
 actualizarBoton();
 if (rondas.length === EQUIPOS.length) {
