@@ -66,15 +66,6 @@ Simulaciones interactivas de pruebas de hipótesis, usadas en clase:
 
 - [Simulación: errores tipo I y II, y potencia](/assets/interactivos/simulacion_errores_potencia.html){: .btn .btn--sm }
 
-Código en R, un script por capítulo:
-
-- [Capítulo 1](/assets/codigo-R/capitulo1.R){: .btn .btn--sm }
-- [Capítulo 2](/assets/codigo-R/capitulo2.R){: .btn .btn--sm }
-- [Capítulo 3](/assets/codigo-R/capitulo3.R){: .btn .btn--sm }
-- [Capítulo 4](/assets/codigo-R/capitulo4.R){: .btn .btn--sm }
-
-- [Capítulo 5](/assets/codigo-R/capitulo5.R){: .btn .btn--sm }
-
 Presentaciones (Beamer):
 
 - [Introducción a R y RStudio](/assets/beamer/intro_R_RStudio_beamer.pdf){: .btn .btn--sm }
