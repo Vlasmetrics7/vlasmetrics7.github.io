@@ -76,4 +76,8 @@ Tómbola para asignar los papers de las exposiciones entre los equipos (muestreo
 
 - [Tómbola: asignación de papers](/assets/interactivos/tombola_papers_climate.html){: .btn .btn--sm }
 
+Tómbola para sortear el orden de las presentaciones del trabajo final: en cada ronda sale el equipo, con el título de su trabajo, y el integrante que presenta.
+
+- [Tómbola: orden de presentaciones del trabajo final](/assets/interactivos/tombola_presentaciones_final.html){: .btn .btn--sm }
+
 
