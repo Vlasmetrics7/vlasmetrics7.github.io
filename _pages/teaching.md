@@ -25,6 +25,10 @@ Tómbola para sortear estudiantes en clase (muestreo con reemplazo):
 
 - [Tómbola: sorteo de estudiantes](/assets/interactivos/tombola_lista.html){: .btn .btn--sm }
 
+Tómbola para sortear 3 o 4 preguntas generales de repaso del Primer Parcial, usada en el examen oral (muestreo sin reemplazo):
+
+- [Tómbola: examen oral, Primer Parcial](/assets/interactivos/tombola_examen_oral.html){: .btn .btn--sm }
+
 Simulaciones interactivas de muestreo aleatorio simple, usadas en clase:
 
 - [Simulación: unidades simples](/assets/interactivos/simulacion_muestreo_simple.html){: .btn .btn--sm }

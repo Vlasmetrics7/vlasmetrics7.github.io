@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tómbola del examen oral — Primer Parcial (EST-11102)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  :root{
+    --bg: #f6f3ec;
+    --surface: #ffffff;
+    --surface-2: #efe9db;
+    --fg: #1b2420;
+    --fg-muted: #5b6760;
+    --border: #ddd4c0;
+    --accent: #0b4f3c;
+    --accent-ink: #ffffff;
+    --ball: #c7881a;
+    --ball-ink: #2a1a04;
+    --shadow: 0 1px 2px rgba(27,36,32,.06), 0 8px 24px rgba(27,36,32,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    line-height:1.5;
+  }
+  h1,h2,.ball-num{font-family:'Space Grotesk','Inter',system-ui,sans-serif}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+
+  .wrap{max-width:720px;margin:0 auto;padding:2.25rem 1.5rem 2.5rem}
+
+  header{margin-bottom:1.75rem}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:.5ch;
+    font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:.6rem
+  }
+  h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0 0 .4rem}
+  .sub{color:var(--fg-muted);font-size:.95rem;line-height:1.5;max-width:60ch;margin:0}
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    box-shadow:var(--shadow);
+    padding:1.4rem 1.4rem 1.6rem;
+    margin-bottom:1.5rem
+  }
+
+  .control-row{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;justify-content:space-between}
+  .count-group{display:flex;align-items:center;gap:.6rem}
+  .count-label{font-size:.82rem;color:var(--fg-muted)}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .seg button{
+    appearance:none;border:0;background:var(--surface-2);color:var(--fg);
+    font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:600;
+    padding:.5rem 1rem;cursor:pointer;transition:background .15s,color .15s
+  }
+  .seg button + button{border-left:1px solid var(--border)}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+
+  .draw-btn{
+    appearance:none;border:0;border-radius:12px;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.02rem;
+    padding:.85rem 1.4rem;cursor:pointer;
+    box-shadow:0 1px 0 rgba(0,0,0,.08);
+    transition:transform .12s ease, filter .12s ease;
+    display:inline-flex;align-items:center;gap:.6ch;
+    width:100%;justify-content:center;margin-top:1.1rem
+  }
+  .draw-btn:hover{filter:brightness(1.06)}
+  .draw-btn:active{transform:scale(.98)}
+  .draw-btn:disabled{opacity:.55;cursor:not-allowed}
+
+  .util-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+  .util-btn{
+    appearance:none;border:1px solid var(--border);background:var(--surface-2);color:var(--fg);
+    border-radius:9px;font-size:.84rem;padding:.5rem .85rem;cursor:pointer;
+    display:inline-flex;align-items:center;gap:.5ch;transition:background .15s
+  }
+  .util-btn:hover{background:var(--border)}
+  .util-btn[aria-pressed="true"] .snd-on{display:inline}
+  .util-btn[aria-pressed="true"] .snd-off{display:none}
+  .util-btn:not([aria-pressed="true"]) .snd-on{display:none}
+  .util-btn:not([aria-pressed="true"]) .snd-off{display:inline}
+
+  .status{font-size:.82rem;color:var(--fg-muted);margin-top:.7rem;min-height:1.2em}
+
+  .results{display:flex;flex-direction:column;gap:.9rem}
+  .slot{
+    display:flex;gap:.9rem;align-items:flex-start;
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:1rem 1.1rem;box-shadow:var(--shadow);
+    opacity:0;transform:translateY(6px);
+    transition:opacity .3s ease, transform .3s ease
+  }
+  .slot.in{opacity:1;transform:translateY(0)}
+  .slot.placeholder{
+    opacity:.55;border-style:dashed;box-shadow:none;background:transparent
+  }
+
+  .ball{
+    flex:none;width:2.6rem;height:2.6rem;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #e9c27a, var(--ball) 65%);
+    color:var(--ball-ink);display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.05rem;box-shadow:inset 0 -3px 5px rgba(0,0,0,.18), 0 2px 4px rgba(0,0,0,.18);
+    transition:transform .08s ease
+  }
+  .ball.spin{animation:spin-pulse .09s linear infinite}
+  @keyframes spin-pulse{
+    0%{transform:scale(1) rotate(0deg)}
+    50%{transform:scale(1.07) rotate(-4deg)}
+    100%{transform:scale(1) rotate(0deg)}
+  }
+
+  .slot-body{flex:1;min-width:0}
+  .slot-tag{
+    font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);
+    font-weight:700;margin-bottom:.3rem
+  }
+  .slot-text{font-size:.98rem;line-height:1.5}
+  .slot-text.placeholder-text{color:var(--fg-muted);font-style:italic}
+
+  footer{margin-top:2rem;font-size:.78rem;color:var(--fg-muted);line-height:1.6;border-top:1px solid var(--border);padding-top:1rem}
+
+  @media (max-width:480px){
+    .control-row{flex-direction:column;align-items:stretch}
+    .count-group{justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">● EST-11102 · Inferencia Estadística, ITAM</div>
+    <h1>Tómbola del examen oral</h1>
+    <p class="sub">Sorteo de preguntas generales sobre el temario del Primer Parcial (introducción, estadística descriptiva, distribuciones muestrales y estimación puntual). Pensado para que una alumna exponga 3 o 4 preguntas al azar.</p>
+  </header>
+
+  <div class="panel">
+    <div class="control-row">
+      <div class="count-group">
+        <span class="count-label">Preguntas a sortear</span>
+        <div class="seg" role="group" aria-label="Número de preguntas">
+          <button type="button" data-count="3" aria-pressed="true">3</button>
+          <button type="button" data-count="4" aria-pressed="false">4</button>
+        </div>
+      </div>
+      <div class="count-group">
+        <span class="count-label mono" id="poolCount">20 preguntas en el reservorio</span>
+      </div>
+    </div>
+
+    <button class="draw-btn" id="drawBtn" type="button">🎲 Sortear preguntas</button>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <div class="util-row">
+      <button class="util-btn" id="copyBtn" type="button">📋 Copiar resultado</button>
+      <button class="util-btn" id="resetBtn" type="button">↻ Nuevo sorteo</button>
+      <button class="util-btn" id="soundBtn" type="button" aria-pressed="true">
+        <span class="snd-on">🔊 Sonido</span><span class="snd-off">🔇 Sonido</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <footer>
+    Las preguntas son de conocimiento general del Primer Parcial, no cálculos del examen escrito. El sorteo usa <span class="mono">crypto.getRandomValues</span> con rechazo de sesgo por módulo, sin reemplazo dentro de una misma ronda. El resultado se guarda en este navegador hasta pulsar «Nuevo sorteo».
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var QUESTIONS = [
+    {block:"Introducción", text:"¿Cuál es la diferencia entre población y muestra? Dé un ejemplo económico o financiero que no sea del curso."},
+    {block:"Introducción", text:"¿Qué distingue a un parámetro de un estadístico? Dé un ejemplo de cada uno."},
+    {block:"Introducción", text:"¿Qué condiciones debe cumplir una muestra para considerarse una muestra aleatoria simple?"},
+    {block:"Estadística descriptiva", text:"¿Qué distingue a una variable cualitativa nominal de una ordinal? Proponga un ejemplo propio."},
+    {block:"Estadística descriptiva", text:"¿Qué distingue a una variable de razón de una de intervalo? Dé un ejemplo de cada una."},
+    {block:"Estadística descriptiva", text:"¿Qué información adicional aporta la mediana frente a la media cuando los datos presentan asimetría?"},
+    {block:"Estadística descriptiva", text:"Explique la regla de 1.5 veces el rango intercuartílico para detectar valores atípicos en un diagrama de caja. ¿Qué supuesto hay detrás de usar justamente 1.5?"},
+    {block:"Estadística descriptiva", text:"¿Qué indica un coeficiente de asimetría de Pearson positivo frente a uno negativo?"},
+    {block:"Estadística descriptiva", text:"Si dos conjuntos de datos tienen la misma media y la misma desviación estándar, ¿pueden tener formas de distribución muy distintas? Explique con un ejemplo."},
+    {block:"Distribuciones muestrales y TCL", text:"¿Qué es una distribución de muestreo? ¿En qué se diferencia de la distribución de la población?"},
+    {block:"Distribuciones muestrales y TCL", text:"Defina la distribución χ² en términos de normales estándar independientes. ¿Por qué solo toma valores no negativos?"},
+    {block:"Distribuciones muestrales y TCL", text:"¿Por qué la distribución t de Student tiene colas más pesadas que la normal estándar? ¿Qué le ocurre a la t cuando los grados de libertad crecen?"},
+    {block:"Distribuciones muestrales y TCL", text:"¿Para qué se usa la distribución F? ¿Qué papel juegan sus dos parámetros de grados de libertad?"},
+    {block:"Distribuciones muestrales y TCL", text:"Enuncie el Teorema Central del Límite. ¿Qué garantiza exactamente y qué NO garantiza sobre una muestra de tamaño finito?"},
+    {block:"Distribuciones muestrales y TCL", text:"¿Por qué se usa la corrección por continuidad al aproximar una binomial con una normal? ¿Qué pasaría si se omite?"},
+    {block:"Distribuciones muestrales y TCL", text:"¿Qué regla práctica se verifica antes de aplicar la aproximación de De Moivre-Laplace a una binomial?"},
+    {block:"Estimación puntual", text:"Defina formalmente qué es un estimador insesgado. ¿Es la insesgadez una propiedad deseable por sí sola? Justifique."},
+    {block:"Estimación puntual", text:"¿Por qué el error cuadrático medio permite comparar estimadores sesgados e insesgados, mientras que la eficiencia relativa no?"},
+    {block:"Estimación puntual", text:"Descomponga el error cuadrático medio de un estimador en sus dos componentes y explique el significado de cada una."},
+    {block:"Estimación puntual", text:"Dé un ejemplo de una situación en la que convenga preferir un estimador sesgado sobre uno insesgado. ¿Qué se sacrifica a cambio?"}
+  ];
+
+  var LS_KEY = "tombola_examen_oral_v1";
+  var LS_SOUND = "tombola_examen_oral_sound";
+
+  var els = {
+    drawBtn: document.getElementById("drawBtn"),
+    copyBtn: document.getElementById("copyBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+    soundBtn: document.getElementById("soundBtn"),
+    results: document.getElementById("results"),
+    status: document.getElementById("status"),
+    poolCount: document.getElementById("poolCount"),
+    seg: document.querySelectorAll(".seg button")
+  };
+
+  els.poolCount.textContent = QUESTIONS.length + " preguntas en el reservorio";
+
+  var selectedCount = 3;
+  var soundOn = true;
+  var drawing = false;
+
+  try{
+    var sPref = localStorage.getItem(LS_SOUND);
+    if(sPref !== null) soundOn = sPref === "1";
+  }catch(e){}
+  els.soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+
+  els.seg.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(drawing) return;
+      selectedCount = parseInt(btn.getAttribute("data-count"), 10);
+      els.seg.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+    });
+  });
+
+  els.soundBtn.addEventListener("click", function(){
+    soundOn = !soundOn;
+    els.soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    try{ localStorage.setItem(LS_SOUND, soundOn ? "1" : "0"); }catch(e){}
+  });
+
+  // --- RNG sin sesgo de módulo ---
+  function secureRandomInt(maxExclusive){
+    if(maxExclusive <= 0) return 0;
+    var range = maxExclusive;
+    var bytesNeeded = range <= 256 ? 1 : (range <= 65536 ? 2 : 4);
+    var maxUnbiased = Math.floor(Math.pow(256, bytesNeeded) / range) * range;
+    var buf = new Uint8Array(bytesNeeded);
+    var val;
+    do{
+      crypto.getRandomValues(buf);
+      val = 0;
+      for(var i=0;i<bytesNeeded;i++){ val = val*256 + buf[i]; }
+    }while(val >= maxUnbiased);
+    return val % range;
+  }
+
+  function drawWithoutReplacement(k, n){
+    var pool = [];
+    for(var i=0;i<n;i++) pool.push(i);
+    var chosen = [];
+    for(var j=0;j<k;j++){
+      var idx = secureRandomInt(pool.length);
+      chosen.push(pool[idx]);
+      pool.splice(idx,1);
+    }
+    return chosen;
+  }
+
+  // --- sonido ---
+  var audioCtx = null;
+  function beep(freq, dur, type){
+    if(!soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }catch(e){}
+  }
+
+  function placeholders(n){
+    els.results.innerHTML = "";
+    for(var i=0;i<n;i++){
+      var slot = document.createElement("div");
+      slot.className = "slot placeholder in";
+      slot.innerHTML =
+        '<div class="ball mono">' + (i+1) + '</div>' +
+        '<div class="slot-body"><div class="slot-text placeholder-text">por sortear…</div></div>';
+      els.results.appendChild(slot);
+    }
+  }
+
+  function renderFinal(draws, animated){
+    els.results.innerHTML = "";
+    draws.forEach(function(q, i){
+      var slot = document.createElement("div");
+      slot.className = "slot" + (animated ? "" : " in");
+      slot.innerHTML =
+        '<div class="ball mono">' + (i+1) + '</div>' +
+        '<div class="slot-body"><div class="slot-tag">' + q.block + '</div>' +
+        '<div class="slot-text">' + q.text + '</div></div>';
+      els.results.appendChild(slot);
+    });
+    if(animated){
+      Array.prototype.forEach.call(els.results.children, function(el, i){
+        setTimeout(function(){ el.classList.add("in"); }, i*120);
+      });
+    }
+  }
+
+  function flickerThenReveal(order, callback){
+    drawing = true;
+    els.drawBtn.disabled = true;
+    els.status.textContent = "Sorteando…";
+    placeholders(selectedCount);
+
+    var slots = Array.prototype.slice.call(els.results.children);
+    var finished = 0;
+
+    slots.forEach(function(slotEl, slotIndex){
+      var ball = slotEl.querySelector(".ball");
+      var body = slotEl.querySelector(".slot-body");
+      var startDelay = slotIndex * 220;
+      var flickerMs = 900 + slotIndex * 180;
+
+      setTimeout(function(){
+        ball.classList.add("spin");
+        var tick = setInterval(function(){
+          var randIdx = secureRandomInt(QUESTIONS.length);
+          ball.textContent = (randIdx+1);
+          beep(520 + Math.random()*120, 0.03, "square");
+        }, 70);
+
+        setTimeout(function(){
+          clearInterval(tick);
+          ball.classList.remove("spin");
+          var finalQ = order[slotIndex];
+          ball.textContent = (slotIndex+1);
+          body.innerHTML = '<div class="slot-tag">' + finalQ.block + '</div>' +
+                            '<div class="slot-text">' + finalQ.text + '</div>';
+          slotEl.classList.remove("placeholder");
+          beep(880, 0.18, "sine");
+          finished++;
+          if(finished === slots.length){
+            drawing = false;
+            els.drawBtn.disabled = false;
+            els.status.textContent = "Sorteo completo. Pulsa «Copiar resultado» o «Nuevo sorteo».";
+            callback && callback();
+          }
+        }, flickerMs);
+      }, startDelay);
+    });
+  }
+
+  function saveResult(draws){
+    try{
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        count: draws.length,
+        items: draws,
+        ts: Date.now()
+      }));
+    }catch(e){}
+  }
+
+  function loadResult(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return null;
+      return JSON.parse(raw);
+    }catch(e){ return null; }
+  }
+
+  els.drawBtn.addEventListener("click", function(){
+    if(drawing) return;
+    var idx = drawWithoutReplacement(selectedCount, QUESTIONS.length);
+    var draws = idx.map(function(i){ return QUESTIONS[i]; });
+    flickerThenReveal(draws, function(){
+      saveResult(draws);
+    });
+  });
+
+  els.copyBtn.addEventListener("click", function(){
+    var stored = loadResult();
+    if(!stored || !stored.items || !stored.items.length){
+      els.status.textContent = "No hay un resultado para copiar todavía.";
+      return;
+    }
+    var lines = ["Preguntas sorteadas — Examen oral, Primer Parcial (EST-11102)", ""];
+    stored.items.forEach(function(q, i){
+      lines.push((i+1) + ". [" + q.block + "] " + q.text);
+    });
+    var text = lines.join("\n");
+    function ok(){ els.status.textContent = "¡Copiado al portapapeles!"; }
+    function fail(){
+      els.status.textContent = "No se pudo copiar automáticamente; selecciona el texto manualmente.";
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok, fail);
+    }else{
+      fail();
+    }
+  });
+
+  els.resetBtn.addEventListener("click", function(){
+    if(drawing) return;
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    placeholders(selectedCount);
+    els.status.textContent = "Listo para un nuevo sorteo.";
+  });
+
+  // restaurar al cargar
+  var restored = loadResult();
+  if(restored && restored.items && restored.items.length){
+    if(restored.count === 3 || restored.count === 4){
+      selectedCount = restored.count;
+      els.seg.forEach(function(b){
+        b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-count"),10) === selectedCount ? "true" : "false");
+      });
+    }
+    renderFinal(restored.items, false);
+    els.status.textContent = "Último sorteo recuperado de este navegador.";
+  }else{
+    placeholders(selectedCount);
+  }
+})();
+</script>
+<p style="margin:2rem auto 0; max-width:720px; padding:0 1.5rem 2rem; padding-top:0.75rem; border-top:1px solid #ddd4c0; font-size:12px; color:#5b6760; font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;">Elaborado por C. Vladimir Rodríguez-Caballero (Depto. Estadística, ITAM)</p>
+</body>
+</html>
